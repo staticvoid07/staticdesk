@@ -136,6 +136,10 @@ class FfiModel with ChangeNotifier {
   RxBool waitForImageDialogShow = true.obs;
   Timer? waitForImageTimer;
   RxBool waitForFirstImage = true.obs;
+  // StaticDesk: true from a connection error until the peer's displays arrive
+  // again, so the mobile session can give up on a dead connection (see
+  // LostConnectionExit).
+  final RxBool connectionLost = false.obs;
   bool isRefreshing = false;
 
   Timer? timerScreenshot;
@@ -1075,6 +1079,9 @@ class FfiModel with ChangeNotifier {
   showMsgBox(SessionID sessionId, String type, String title, String text,
       String link, bool hasRetry, OverlayDialogManager dialogManager,
       {bool? hasCancel}) async {
+    if (type == 'error' || title == 'Connection Error') {
+      connectionLost.value = true;
+    }
     final noteAllowed = parent.target != null &&
         allowAskForNoteAtEndOfConnection(parent.target, false) &&
         (title == "Connection Error" || type == "restarting");
@@ -1477,6 +1484,7 @@ class FfiModel with ChangeNotifier {
             () => parent.target?._applyPendingMonitorRestore());
       }
       if (displays.isNotEmpty) {
+        connectionLost.value = false;
         _reconnects = 1;
         _offlineReconnectStartTime = null;
         resetRestartReconnectState();

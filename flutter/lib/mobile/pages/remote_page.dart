@@ -9,6 +9,8 @@ import 'package:flutter_hbb/mobile/widgets/floating_mouse.dart';
 import 'package:flutter_hbb/mobile/widgets/floating_mouse_widgets.dart';
 import 'package:flutter_hbb/mobile/widgets/gesture_help.dart';
 import 'package:flutter_hbb/mobile/widgets/video_throttle.dart';
+import 'package:flutter_hbb/mobile/widgets/session_timeout.dart';
+import 'package:flutter_hbb/mobile/widgets/idle_dim.dart';
 import 'package:flutter_hbb/models/chat_model.dart';
 import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
 import 'package:flutter_svg/svg.dart';
@@ -127,6 +129,8 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
     });
     WidgetsBinding.instance.addObserver(this);
     VideoThrottle.instance.attach(gFFI);
+    SessionTimeout.instance.attach();
+    LostConnectionExit.instance.attach(gFFI);
 
     inputModel.keyboardInputAllowed = true;
 
@@ -164,6 +168,8 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   @override
   Future<void> dispose() async {
     WidgetsBinding.instance.removeObserver(this);
+    SessionTimeout.instance.detach();
+    LostConnectionExit.instance.detach();
     // StaticDesk: stop the battery throttles and put the user's frame rate back
     // while the session still exists (fps writes resolve the session by id).
     await VideoThrottle.instance.detach();
@@ -223,6 +229,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
       trySyncClipboard();
       // StaticDesk: back on screen, restore the user's frame rate.
       unawaited(VideoThrottle.instance.onAppForeground());
+      SessionTimeout.instance.onAppForeground();
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
       // StaticDesk: nothing is being rendered while backgrounded, but the peer
@@ -661,6 +668,26 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
     ];
   }
 
+  // StaticDesk: flip the idle screen dim from the bar. Same persisted option as
+  // the switch in Settings; turning it off brightens a dimmed screen at once.
+  List<Widget> _dimButton() {
+    if (!isAndroid || !_toolbarButtonShown(kOptionShowToolbarDim)) return [];
+    final on = IdleDim.instance.enabled;
+    return [
+      IconButton(
+        color: Colors.white,
+        icon: Icon(on ? Icons.light : Icons.light_outlined),
+        tooltip: translate(on ? 'Screen dimming on' : 'Screen dimming off'),
+        onPressed: () async {
+          await bind.mainSetLocalOption(key: kOptionIdleDim, value: on ? 'N' : 'Y');
+          IdleDim.instance.notifyUserActivity();
+          showToast(translate(on ? 'Screen dimming off' : 'Screen dimming on'));
+          setState(() {});
+        },
+      ),
+    ];
+  }
+
   // StaticDesk: monitor picker in the bar. Same gating as the picker inside
   // the display-settings dialog: only when the peer exposes more than one
   // display, not in the stitched all-displays view, and not while privacy mode
@@ -811,6 +838,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                             ]) +
                   _lockButton() +
                   _freezeButton(ffiModel) +
+                  _dimButton() +
                   _muteButton(ffiModel) +
                   (isWeb || !_toolbarButtonShown(kOptionShowToolbarChat)
                       ? []

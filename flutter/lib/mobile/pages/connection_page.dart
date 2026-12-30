@@ -16,6 +16,7 @@ import '../../common/widgets/autocomplete.dart';
 import '../../consts.dart';
 import '../../models/model.dart';
 import '../../models/platform_model.dart';
+import '../widgets/session_timeout.dart';
 import 'home_page.dart';
 
 /// Connection page for connecting to a remote peer.
@@ -352,7 +353,8 @@ class _ConnectionPageState extends State<ConnectionPage> {
       if (isWebDesktop)
         getConnectionPageTitle(context, true)
             .marginOnly(bottom: 10, top: 15, left: 12),
-      w
+      w,
+      const SessionTimeoutPicker(),
     ]);
     return Align(
         alignment: Alignment.topCenter,

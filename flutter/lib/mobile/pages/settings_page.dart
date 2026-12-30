@@ -1645,6 +1645,7 @@ void changeToolbarButtons() async {
     MapEntry(kOptionShowToolbarActions, 'Actions'),
     MapEntry(kOptionShowToolbarLock, 'Lock screen position'),
     MapEntry(kOptionShowToolbarFreeze, 'Freeze mouse'),
+    MapEntry(kOptionShowToolbarDim, 'Screen dimming'),
     MapEntry(kOptionShowToolbarDisplays, 'Monitor selector'),
     MapEntry(kOptionShowToolbarCollapse, 'Collapse toolbar'),
   ];

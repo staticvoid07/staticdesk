@@ -221,6 +221,10 @@ const String kOptionShowToolbarChat = "show-toolbar-chat";
 const String kOptionShowToolbarActions = "show-toolbar-actions";
 const String kOptionShowToolbarLock = "show-toolbar-lock";
 const String kOptionShowToolbarFreeze = "show-toolbar-freeze";
+const String kOptionShowToolbarDim = "show-toolbar-dim";
+// StaticDesk: minutes after which a remote-control session ends on its own;
+// empty means off. Chosen on the connection page.
+const String kOptionSessionTimeout = "session-timeout";
 const String kOptionShowToolbarCollapse = "show-toolbar-collapse";
 const String kOptionShowToolbarDisplays = "show-toolbar-displays";
 // StaticDesk: open a new desktop remote-session window minimized, so
